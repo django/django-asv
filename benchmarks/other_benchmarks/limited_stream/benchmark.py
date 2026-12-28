@@ -9,7 +9,9 @@ class LimitedStreamBench:
         from django.core.handlers.wsgi import LimitedStream
 
         self.stream_class = LimitedStream
-        self.payload = (b"x" * 255 + b"\n") * 4096
+        # Include lines longer than the smaller chunk size so readline()
+        # exercises both bounded reads and reads ending at a newline.
+        self.payload = (b"x" * 16383 + b"\n") * 64
         self.limit = len(self.payload) // 2
 
     def time_read_limited_stream(self, chunk_size, method):
